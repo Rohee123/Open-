@@ -885,75 +885,15 @@
 
     // 维基百科真实画像缓存（仅作本地图片缺失时的兜底）
     const wikiImageCache = {};
-    const LOCAL_PORTRAITS = {
-      "baijuyi": "images/baijuyi.jpg",
-      "baozheng": "images/baozheng.jpg",
-      "cailun": "images/cailun.jpg",
-      "caocao": "images/caocao.jpg",
-      "caoxueqin": "images/caoxueqin.jpg",
-      "caozhi": "images/caozhi.jpg",
-      "confucius": "images/confucius.jpg",
-      "dengxiaoping": "images/dengxiaoping.jpg",
-      "dufu": "images/dufu.jpg",
-      "guanyu": "images/guanyu.jpg",
-      "hanwudi": "images/hanwudi.jpg",
-      "hanxin": "images/hanxin.jpg",
-      "huatuo": "images/huatuo.jpg",
-      "huoqubing": "images/huoqubing.jpg",
-      "kangxi": "images/kangxi.jpg",
-      "laozi": "images/laozi.jpg",
-      "libai": "images/libai.jpg",
-      "liqingzhao": "images/liqingzhao.jpg",
-      "lishizhen": "images/lishizhen.jpg",
-      "liubang": "images/liubang.jpg",
-      "luban": "images/luban.jpg",
-      "luxun": "images/luxun.jpg",
-      "luyou": "images/luyou.jpg",
-      "maozedong": "images/maozedong.jpg",
-      "mencius": "images/mencius.jpg",
-      "mozi": "images/mozi.jpg",
-      "qianxuesen": "images/qianxuesen.jpg",
-      "qinshihuang": "images/qinshihuang.jpg",
-      "quyuan": "images/quyuan.jpg",
-      "shangtang": "images/shangtang.jpg",
-      "shangyang": "images/shangyang.jpg",
-      "shenkuo": "images/shenkuo.jpg",
-      "simaqian": "images/simaqian.jpg",
-      "sunsimiao": "images/sunsimiao.jpg",
-      "sunwu": "images/sunwu.jpg",
-      "sunyatsen": "images/sunyatsen.jpg",
-      "sushi": "images/sushi.jpg",
-      "tangbohu": "images/tangbohu.jpg",
-      "tangtaizong": "images/tangtaizong.jpg",
-      "taoyuanming": "images/taoyuanming.jpg",
-      "wanganshi": "images/wanganshi.jpg",
-      "wangwei": "images/wangwei.jpg",
-      "wangxizhi": "images/wangxizhi.jpg",
-      "wangyangming": "images/wangyangming.jpg",
-      "weizheng": "images/weizheng.jpg",
-      "wentianxiang": "images/wentianxiang.jpg",
-      "wuzetian": "images/wuzetian.jpg",
-      "xinqiji": "images/xinqiji.jpg",
-      "xuanzang": "images/xuanzang.jpg",
-      "xuxiake": "images/xuxiake.jpg",
-      "yu": "images/yu.jpg",
-      "yuanlongping": "images/yuanlongping.jpg",
-      "yuefei": "images/yuefei.jpg",
-      "zhangheng": "images/zhangheng.jpg",
-      "zhangqian": "images/zhangqian.jpg",
-      "zhenghe": "images/zhenghe.jpg",
-      "zhouenlai": "images/zhouenlai.jpg",
-      "zhougong": "images/zhougong.jpg",
-      "zhuangzi": "images/zhuangzi.jpg",
-      "zhugeliang": "images/zhugeliang.jpg",
-      "zhuyuanzhang": "images/zhuyuanzhang.jpg",
-      "zuchongzhi": "images/zuchongzhi.jpg"
-    };
+    // 自动拼接本地图片路径：新增人物只需上传 images/<id>.jpg 并在 CHARACTERS 里加一行
+    function getLocalPortraitPath(charId) {
+      return charId ? `images/${charId}.jpg` : '';
+    }
 
     // 预加载缓存（开包瞬间提前拉取本包5张图，翻卡/汇总秒显不卡顿）
     const preloadedPortraitMap = {};
     function preloadPortrait(charId) {
-      const url = LOCAL_PORTRAITS[charId];
+      const url = getLocalPortraitPath(charId);
       if (!url || preloadedPortraitMap[charId]) return;
       const img = new Image();
       img.decoding = 'async';
@@ -970,18 +910,21 @@
     // 优先加载仓库内 images/ 压缩画像（失败自动重试一次，绝不请求外网维基百科）
     function attachWikiPortrait(imgEl, char) {
       if (!imgEl || !char) return;
-      const localPath = LOCAL_PORTRAITS[char.id];
+      const localPath = getLocalPortraitPath(char.id);
       if (localPath) {
-        let retried = false;
+        let stage = 0; // 0: jpg重试, 1: 尝试同名png, 2: 保留底层SVG
         imgEl.decoding = 'async';
         imgEl.onload = () => {
           preloadedPortraitMap[char.id] = 'ready';
           imgEl.classList.add('loaded');
         };
         imgEl.onerror = () => {
-          if (!retried) {
-            retried = true;
+          if (stage === 0) {
+            stage = 1;
             setTimeout(() => { imgEl.src = localPath + '?r=1'; }, 450);
+          } else if (stage === 1) {
+            stage = 2;
+            imgEl.src = `images/${char.id}.png`;
           } else {
             imgEl.classList.remove('loaded');
           }
