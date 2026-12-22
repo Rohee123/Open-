@@ -888,11 +888,11 @@
     const LOCAL_PORTRAITS = {
       "baijuyi": "images/baijuyi.jpg",
       "baozheng": "images/baozheng.jpg",
-      "cailun": "images/cailun.png",
+      "cailun": "images/cailun.jpg",
       "caocao": "images/caocao.jpg",
       "caoxueqin": "images/caoxueqin.jpg",
       "caozhi": "images/caozhi.jpg",
-      "confucius": "images/confucius.png",
+      "confucius": "images/confucius.jpg",
       "dengxiaoping": "images/dengxiaoping.jpg",
       "dufu": "images/dufu.jpg",
       "guanyu": "images/guanyu.jpg",
@@ -905,14 +905,14 @@
       "libai": "images/libai.jpg",
       "liqingzhao": "images/liqingzhao.jpg",
       "lishizhen": "images/lishizhen.jpg",
-      "liubang": "images/liubang.png",
+      "liubang": "images/liubang.jpg",
       "luban": "images/luban.jpg",
       "luxun": "images/luxun.jpg",
       "luyou": "images/luyou.jpg",
       "maozedong": "images/maozedong.jpg",
       "mencius": "images/mencius.jpg",
       "mozi": "images/mozi.jpg",
-      "qianxuesen": "images/qianxuesen.png",
+      "qianxuesen": "images/qianxuesen.jpg",
       "qinshihuang": "images/qinshihuang.jpg",
       "quyuan": "images/quyuan.jpg",
       "shangtang": "images/shangtang.jpg",
@@ -932,12 +932,12 @@
       "wangyangming": "images/wangyangming.jpg",
       "weizheng": "images/weizheng.jpg",
       "wentianxiang": "images/wentianxiang.jpg",
-      "wuzetian": "images/wuzetian.png",
+      "wuzetian": "images/wuzetian.jpg",
       "xinqiji": "images/xinqiji.jpg",
       "xuanzang": "images/xuanzang.jpg",
-      "xuxiake": "images/xuxiake.png",
+      "xuxiake": "images/xuxiake.jpg",
       "yu": "images/yu.jpg",
-      "yuanlongping": "images/yuanlongping.png",
+      "yuanlongping": "images/yuanlongping.jpg",
       "yuefei": "images/yuefei.jpg",
       "zhangheng": "images/zhangheng.jpg",
       "zhangqian": "images/zhangqian.jpg",
@@ -950,13 +950,42 @@
       "zuchongzhi": "images/zuchongzhi.jpg"
     };
 
-    // 优先加载仓库内 images/ 真实画像（秒开不依赖外网，失败时静默保留底层 SVG）
+    // 预加载缓存（开包瞬间提前拉取本包5张图，翻卡/汇总秒显不卡顿）
+    const preloadedPortraitMap = {};
+    function preloadPortrait(charId) {
+      const url = LOCAL_PORTRAITS[charId];
+      if (!url || preloadedPortraitMap[charId]) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => { preloadedPortraitMap[charId] = 'ready'; };
+      img.onerror = () => { delete preloadedPortraitMap[charId]; };
+      preloadedPortraitMap[charId] = 'loading';
+      img.src = url;
+    }
+    function preloadPackImages(cards) {
+      if (!Array.isArray(cards)) return;
+      cards.forEach(c => preloadPortrait(c.charId));
+    }
+
+    // 优先加载仓库内 images/ 压缩画像（失败自动重试一次，绝不请求外网维基百科）
     function attachWikiPortrait(imgEl, char) {
       if (!imgEl || !char) return;
       const localPath = LOCAL_PORTRAITS[char.id];
       if (localPath) {
-        imgEl.onload = () => { imgEl.classList.add('loaded'); };
-        imgEl.onerror = () => { imgEl.classList.remove('loaded'); };
+        let retried = false;
+        imgEl.decoding = 'async';
+        imgEl.onload = () => {
+          preloadedPortraitMap[char.id] = 'ready';
+          imgEl.classList.add('loaded');
+        };
+        imgEl.onerror = () => {
+          if (!retried) {
+            retried = true;
+            setTimeout(() => { imgEl.src = localPath + '?r=1'; }, 450);
+          } else {
+            imgEl.classList.remove('loaded');
+          }
+        };
         imgEl.src = localPath;
         return;
       }
@@ -1393,6 +1422,9 @@
       state.recentHits = state.recentHits.slice(0, 8);
       saveState();
       updateHeaderStats();
+
+      // 提前并发预加载本包 5 张人物图片（撕包动画期间即可下载完成）
+      preloadPackImages(cards);
 
       // 准备撕包视觉与包内最高稀有度光晕预警
       currentPackCards = cards;
