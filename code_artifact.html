@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>华夏万象 · 历代名臣珍藏卡</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================
+       全局基础与国风黛青鎏金氛围背景
+    ===================================================== */
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #141a1e;
+      background-image:
+        radial-gradient(circle at 16% 12%, rgba(217, 119, 6, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 86% 16%, rgba(16, 185, 129, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(180, 83, 9, 0.20) 0%, transparent 52%),
+        linear-gradient(155deg, #1b2229 0%, #12171b 48%, #1e1712 100%);
+      background-attachment: fixed;
+      color: #f4f4f5;
+    }
+    /* 宣纸星点与淡雅经纬暗纹 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      background-image:
+        radial-gradient(circle at 25% 30%, rgba(253, 224, 71, 0.18) 0, rgba(253, 224, 71, 0.18) 1px, transparent 1.5px),
+        linear-gradient(rgba(245, 158, 11, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 158, 11, 0.055) 1px, transparent 1px);
+      background-size: 92px 92px, 64px 64px, 64px 64px;
+    }
+    #app-root { position: relative; z-index: 1; }
+    .font-serif-sc { font-family: 'Noto Serif SC', Georgia, serif; }
+
+    /* 烫金书法文字质感 */
+    .text-gold-foil {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #fde047 68%, #b45309 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 14px rgba(245, 158, 11, 0.22);
+    }
+
+    /* =====================================================
+       五档稀有度卡面质感（B / A / S / SR / SSR）
+    ===================================================== */
+    .rarity-oneofone {
+      background: linear-gradient(145deg, #2f2309 0%, #09090b 52%, #3f2d07 100%);
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.48), inset 0 0 20px rgba(251, 191, 36, 0.22);
+    }
+    .rarity-relic {
+      background: linear-gradient(145deg, #420c0c 0%, #120707 55%, #551414 100%);
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.35), inset 0 0 14px rgba(248, 113, 113, 0.14);
+    }
+    .rarity-numbered {
+      background: linear-gradient(145deg, #271547 0%, #0d161b 55%, #16332e 100%);
+      border: 2px solid #a855f7;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.32);
+    }
+    .rarity-silver {
+      background: linear-gradient(145deg, #334155 0%, #0f172a 55%, #475569 100%);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 0 16px rgba(203, 213, 225, 0.26);
+    }
+    .rarity-base {
+      background: linear-gradient(145deg, #2a251f 0%, #151416 60%, #201e1b 100%);
+      border: 1.5px solid #71717a;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 炫光流光动画 */
+    .shimmer-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(253, 224, 71, 0.28) 44%, rgba(255, 255, 255, 0.5) 50%, rgba(245, 158, 11, 0.24) 56%, transparent 80%);
+      transform: translateX(-130%);
+      animation: shimmerMove 2.6s infinite;
+    }
+    .shimmer-silver {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.3) 50%, transparent 75%);
+      transform: translateX(-130%);
+      animation: shimmerMove 3.4s infinite;
+    }
+    @keyframes shimmerMove {
+      0% { transform: translateX(-130%); }
+      55%, 100% { transform: translateX(130%); }
+    }
+
+    /* =====================================================
+       立体烫金卡包袋（含锯齿封口与撕裂动画）
+    ===================================================== */
+    .pack-foil {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .pack-foil:hover {
+      transform: translateY(-4px) scale(1.015);
+    }
+    /* 上下铝箔锯齿封边 */
+    .pack-crimp {
+      height: 16px;
+      width: 100%;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 3px, rgba(0,0,0,0.35) 3px, rgba(0,0,0,0.35) 6px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .pack-crimp-bottom {
+      height: 16px;
+      width: 100%;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.18) 0px, rgba(255,255,255,0.18) 3px, rgba(0,0,0,0.4) 3px, rgba(0,0,0,0.4) 6px);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .pack-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, rgba(255,255,255,0) 15%, rgba(255,255,255,0.22) 32%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.08) 70%, rgba(255,255,255,0) 88%);
+    }
+    .pack-standard {
+      background: linear-gradient(155deg, #2b3545 0%, #151c27 45%, #2e2518 100%);
+      border: 1.5px solid #94a3b8;
+    }
+    .pack-master {
+      background: linear-gradient(155deg, #431866 0%, #170e28 48%, #4d1935 100%);
+      border: 1.5px solid #c084fc;
+    }
+    .pack-royal {
+      background: linear-gradient(155deg, #5c3b07 0%, #1b1305 46%, #59260a 100%);
+      border: 2px solid #fbbf24;
+    }
+    @keyframes packWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-2.5deg) scale(1.03); }
+      40% { transform: rotate(2.5deg) scale(1.04); }
+      60% { transform: rotate(-2deg) scale(1.03); }
+      80% { transform: rotate(2deg) scale(1.02); }
+    }
+    .animate-pack-shake { animation: packWobble 0.48s ease-in-out; }
+
+    /* =====================================================
+       单卡揭晓两段式 3D 翻卡（杜绝卡背覆盖与压扁问题）
+    ===================================================== */
+    .reveal-card-shell {
+      position: relative;
+      width: min(76vw, 290px);
+      height: min(106.4vw, 406px);
+      transform-origin: center center;
+      will-change: transform, opacity;
+      transition: transform 0.2s ease-in, opacity 0.2s ease;
+    }
+    .reveal-card-shell.is-entering {
+      animation: cardEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .reveal-card-shell.is-leaving {
+      animation: cardLeave 0.19s ease-in forwards;
+      pointer-events: none;
+    }
+    .reveal-card-shell.flip-out-half {
+      transform: perspective(1200px) rotateY(90deg) scale(1.04);
+      transition: transform 0.18s ease-in;
+    }
+    .reveal-card-shell.flip-in-start {
+      transform: perspective(1200px) rotateY(-90deg) scale(1.04);
+      transition: none;
+    }
+    .reveal-card-shell.flip-in-end {
+      transform: perspective(1200px) rotateY(0deg) scale(1);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateX(30px) scale(0.95); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes cardLeave {
+      0% { opacity: 1; transform: translateX(0) scale(1); }
+      100% { opacity: 0; transform: translateX(-42px) scale(0.92); }
+    }
+
+    /* 卡背图案 */
+    .card-back-surface {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 44%, #473517 0%, #1d170f 62%, #0f0c09 100%);
+      border: 2px solid #d4a43a;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(245, 158, 11, 0.16);
+      overflow: hidden;
+    }
+    .card-back-surface::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background-image:
+        repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.04) 0 2px, transparent 2px 14px),
+        repeating-linear-gradient(-45deg, rgba(251, 191, 36, 0.04) 0 2px, transparent 2px 14px);
+    }
+
+    /* 金光光晕扩散 & 震屏 */
+    .gold-halo {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 240px;
+      height: 240px;
+      border-radius: 9999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+      z-index: 40;
+      animation: haloPulse 0.9s ease-out forwards;
+    }
+    @keyframes haloPulse {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.8); }
+    }
+    @keyframes screenShakeSoft {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    @keyframes screenShakeHard {
+      0%, 100% { transform: translate(0, 0); }
+      12% { transform: translate(-10px, 6px) rotate(-0.4deg); }
+      24% { transform: translate(10px, -6px) rotate(0.4deg); }
+      36% { transform: translate(-8px, -4px); }
+      48% { transform: translate(8px, 5px); }
+      60% { transform: translate(-5px, 3px); }
+      72% { transform: translate(4px, -2px); }
+      84% { transform: translate(-2px, 1px); }
+    }
+    .shake-soft { animation: screenShakeSoft 0.36s ease-out; }
+    .shake-hard { animation: screenShakeHard 0.56s ease-out; }
+
+    /* 满版肖像淡入 */
+    .wiki-img {
+      opacity: 0;
+      transition: opacity 0.38s ease;
+    }
+    .wiki-img.loaded { opacity: 1; }
+
+    /* 粒子画布与滚动条 */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 20, 24, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <!-- 全屏粒子画布 -->
+  <canvas id="particle-canvas"></canvas>
+
+  <div id="app-root" class="min-h-screen flex flex-col">
+    <!-- 顶部状态与导航栏 -->
+    <header class="sticky top-0 z-30 border-b border-amber-500/20 bg-[#12171b]/85 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+            <span class="font-serif-sc font-black text-zinc-950 text-lg leading-none">華</span>
+          </div>
+          <div>
+            <h1 class="font-serif-sc font-bold text-base sm:text-lg leading-tight text-gold-foil">华夏万象 · 历代名臣珍藏卡</h1>
+            <p class="text-[11px] text-zinc-400">夏商周至今 · 62位传世人物 · B / A / S / SR / SSR</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="px-2.5 py-1.5 rounded-lg bg-zinc-900/90 border border-amber-500/30 flex items-center gap-1.5">
+            <span class="text-amber-400 font-bold">●</span>
+            <span class="text-zinc-400">币</span>
+            <span id="stat-coins" class="font-bold text-amber-300 tabular-nums">3000</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded-lg bg-zinc-900/90 border border-zinc-700/70 flex items-center gap-1">
+            <span class="text-zinc-400">图鉴</span>
+            <span id="stat-progress" class="font-bold text-emerald-300 tabular-nums">0/62</span>
+          </div>
+          <div class="hidden sm:flex px-2.5 py-1.5 rounded-lg bg-zinc-900/90 border border-zinc-700/70 items-center gap-1">
+            <span class="text-zinc-400">估值</span>
+            <span id="stat-value" class="font-bold text-amber-200 tabular-nums">0</span>
+          </div>
+          <button onclick="claimDailyBonus()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-semibold transition active:scale-95">
+            +1000补给
+          </button>
+          <button id="btn-sound" onclick="toggleSound()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-zinc-200 transition" title="开关音效">
+            🔊 音效
+          </button>
+        </div>
+      </div>
+
+      <!-- 主视图切换栏 -->
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 pb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="tab-packs" onclick="switchView('packs')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition">
+            开包大厅
+          </button>
+          <button id="tab-collection" onclick="switchView('collection')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 transition">
+            馆藏图鉴
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 text-[11px] sm:text-xs text-zinc-300">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="opt-auto-flip" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" onchange="onAutoOptChange()" />
+            <span>自动翻卡</span>
+          </label>
+          <label class="hidden sm:flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="opt-auto-pack" type="checkbox" class="accent-amber-500 w-3.5 h-3.5" onchange="onAutoOptChange()" />
+            <span>自动连开</span>
+          </label>
+          <select id="opt-speed" class="hidden sm:block bg-zinc-900 border border-zinc-700 rounded-md px-2 py-0.5 text-[11px] text-zinc-200 outline-none">
+            <option value="normal">标准节奏</option>
+            <option value="fast">快速</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7">
+      <!-- ==================== 视图1：开包大厅 ==================== -->
+      <section id="view-packs">
+        <!-- 1. 卡包商店选择界面 -->
+        <div id="stage-lobby" class="space-y-6">
+          <div class="text-center space-y-2 py-2">
+            <h2 class="font-serif-sc text-2xl sm:text-3xl font-black text-gold-foil tracking-wide">启封华夏 · 传世典藏</h2>
+            <p class="text-xs sm:text-sm text-zinc-300/90">撕包后每次居中揭晓 1 张 · 点屏幕任意处直接翻开下一张 · 高稀有度触发震动与金光</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-zinc-800/90 border border-zinc-600 text-zinc-200"><b>B</b> 普卡人物</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-400/70 text-slate-200"><b>A</b> 银折名士</span>
+              <span class="px-2 py-0.5 rounded bg-purple-950/90 border border-purple-400/70 text-purple-200"><b>S</b> 编数名臣 (/99 /25)</span>
+              <span class="px-2 py-0.5 rounded bg-red-950/90 border border-red-400/70 text-red-200"><b>SR</b> 镇国圣贤</span>
+              <span class="px-2 py-0.5 rounded bg-amber-950/90 border border-amber-400 text-amber-300 font-bold"><b>SSR</b> 传世孤品 1/1</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            <!-- 标准包 -->
+            <div class="bg-zinc-900/55 border border-zinc-700/70 rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-4 backdrop-blur-sm">
+              <button onclick="buyPack('standard')" class="pack-foil pack-standard w-52 aspect-[2/3] flex flex-col justify-between cursor-pointer text-left">
+                <div class="pack-sheen"></div>
+                <div class="pack-crimp"></div>
+                <div class="px-4 py-3 flex-1 flex flex-col justify-between items-center text-center relative z-10">
+                  <span class="text-[10px] tracking-[0.28em] text-slate-300/80 font-semibold">SERIES I · STANDARD</span>
+                  <div class="space-y-1.5">
+                    <div class="w-14 h-14 mx-auto rounded-full border border-slate-300/60 bg-slate-900/70 flex items-center justify-center shadow-inner">
+                      <span class="font-serif-sc text-2xl font-black text-slate-200">史</span>
+                    </div>
+                    <div class="font-serif-sc text-xl font-black text-slate-100">史韵标准包</div>
+                    <div class="text-[11px] text-slate-300/80">每包含 5 张人物卡</div>
+                  </div>
+                  <div class="text-[10px] text-slate-300/80 border-t border-white/15 pt-2 w-full">
+                    B 52% · A 28% · S 14% · SR 5% · SSR 1%
+                  </div>
+                </div>
+                <div class="pack-crimp-bottom"></div>
+              </button>
+              <button onclick="buyPack('standard')" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-white text-zinc-950 font-bold text-sm transition active:scale-95">
+                购买并撕开 · 150 币
+              </button>
+            </div>
+
+            <!-- 典藏包 -->
+            <div class="bg-zinc-900/55 border border-purple-500/40 rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-4 backdrop-blur-sm">
+              <button onclick="buyPack('master')" class="pack-foil pack-master w-52 aspect-[2/3] flex flex-col justify-between cursor-pointer text-left">
+                <div class="pack-sheen"></div>
+                <div class="pack-crimp"></div>
+                <div class="px-4 py-3 flex-1 flex flex-col justify-between items-center text-center relative z-10">
+                  <span class="text-[10px] tracking-[0.28em] text-purple-200/85 font-semibold">MASTER · GUARANTEED S+</span>
+                  <div class="space-y-1.5">
+                    <div class="w-14 h-14 mx-auto rounded-full border border-purple-300/80 bg-purple-950/75 flex items-center justify-center shadow-inner">
+                      <span class="font-serif-sc text-2xl font-black text-purple-200">华</span>
+                    </div>
+                    <div class="font-serif-sc text-xl font-black text-purple-100">华章典藏包</div>
+                    <div class="text-[11px] text-purple-200/85">保底至少 1 张 S 或更高</div>
+                  </div>
+                  <div class="text-[10px] text-purple-200/85 border-t border-white/15 pt-2 w-full">
+                    B 28% · A 32% · S 26% · SR 11% · SSR 3%
+                  </div>
+                </div>
+                <div class="pack-crimp-bottom"></div>
+              </button>
+              <button onclick="buyPack('master')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-white font-bold text-sm transition active:scale-95">
+                购买并撕开 · 400 币
+              </button>
+            </div>
+
+            <!-- 传世尊享包 -->
+            <div class="bg-zinc-900/55 border border-amber-500/60 rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-4 backdrop-blur-sm shadow-lg shadow-amber-500/10">
+              <button onclick="buyPack('royal')" class="pack-foil pack-royal w-52 aspect-[2/3] flex flex-col justify-between cursor-pointer text-left">
+                <div class="pack-sheen"></div>
+                <div class="pack-crimp"></div>
+                <div class="px-4 py-3 flex-1 flex flex-col justify-between items-center text-center relative z-10">
+                  <span class="text-[10px] tracking-[0.28em] text-amber-200/90 font-semibold">ROYAL · HIGH SSR ODDS</span>
+                  <div class="space-y-1.5">
+                    <div class="w-14 h-14 mx-auto rounded-full border-2 border-amber-300 bg-amber-950/80 flex items-center justify-center shadow-lg shadow-amber-500/30">
+                      <span class="font-serif-sc text-2xl font-black text-gold-foil">玺</span>
+                    </div>
+                    <div class="font-serif-sc text-xl font-black text-gold-foil">传世尊享包</div>
+                    <div class="text-[11px] text-amber-200/90">保底至少 1 张 SR 或 SSR</div>
+                  </div>
+                  <div class="text-[10px] text-amber-200/90 border-t border-amber-400/25 pt-2 w-full">
+                    B 8% · A 22% · S 36% · SR 25% · SSR 9%
+                  </div>
+                </div>
+                <div class="pack-crimp-bottom"></div>
+              </button>
+              <button onclick="buyPack('royal')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 text-zinc-950 font-extrabold text-sm transition active:scale-95">
+                购买并撕开 · 1000 币
+              </button>
+            </div>
+          </div>
+
+          <!-- 最近开出高光记录 -->
+          <div id="recent-hits-bar" class="hidden bg-zinc-900/60 border border-amber-500/25 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-amber-300 mb-2">✦ 近期高光出货</div>
+            <div id="recent-hits-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 2. 撕包预警舞台 -->
+        <div id="stage-tear" onclick="tearCurrentPack()" class="hidden min-h-[68vh] flex flex-col items-center justify-center gap-6 cursor-pointer select-none py-6">
+          <div id="tear-aura-badge" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border bg-zinc-900/80 border-amber-400/50 text-amber-200">
+            点击屏幕任意处撕开包装
+          </div>
+          <div class="relative flex items-center justify-center">
+            <div id="tear-glow-ring" class="absolute w-72 h-72 rounded-full blur-3xl opacity-45 pointer-events-none transition-all duration-500"></div>
+            <div id="tear-pack-visual" class="pack-foil pack-standard w-60 sm:w-64 aspect-[2/3] flex flex-col justify-between relative z-10">
+              <div class="pack-sheen"></div>
+              <div class="pack-crimp"></div>
+              <div class="px-5 py-4 flex-1 flex flex-col justify-between items-center text-center relative z-10">
+                <span class="text-[10px] tracking-[0.28em] text-amber-200/80">HUAXIA ARCHIVE</span>
+                <div class="space-y-2">
+                  <div class="w-16 h-16 mx-auto rounded-full border-2 border-amber-300/80 bg-black/50 flex items-center justify-center">
+                    <span id="tear-pack-char" class="font-serif-sc text-3xl font-black text-gold-foil">華</span>
+                  </div>
+                  <div id="tear-pack-title" class="font-serif-sc text-2xl font-black text-amber-100">史韵标准包</div>
+                </div>
+                <div class="text-xs text-amber-200/90 font-medium animate-pulse">点击任意处启封 ✦</div>
+              </div>
+              <div class="pack-crimp-bottom"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 逐张居中单卡揭晓舞台（点击屏幕任意位置操作） -->
+        <div id="stage-reveal" onclick="onRevealStageClick()" class="hidden min-h-[70vh] flex flex-col items-center justify-center gap-5 cursor-pointer select-none py-4 relative">
+          <div class="flex items-center justify-between w-full max-w-md px-1">
+            <span id="reveal-counter" class="px-3.5 py-1 rounded-full bg-zinc-900/90 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold tabular-nums">
+              第 1 / 5 张
+            </span>
+            <button onclick="event.stopPropagation(); skipToSummary();" class="px-3 py-1 rounded-full bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs transition">
+              跳过看汇总
+            </button>
+          </div>
+
+          <!-- 居中单卡容器 -->
+          <div id="single-card-slot" class="flex items-center justify-center min-h-[410px] w-full"></div>
+
+          <div id="reveal-hint" class="px-4 py-1.5 rounded-full bg-zinc-900/75 border border-zinc-700/70 text-xs sm:text-sm text-zinc-200 tracking-wide">
+            点击屏幕任意位置启封
+          </div>
+        </div>
+
+        <!-- 4. 本包汇总展示舞台 -->
+        <div id="stage-summary" class="hidden space-y-6 py-2">
+          <div class="text-center space-y-1.5">
+            <h3 class="font-serif-sc text-2xl sm:text-3xl font-black text-gold-foil">本包收获总览</h3>
+            <p id="summary-stats" class="text-xs sm:text-sm text-zinc-300"></p>
+          </div>
+
+          <div id="summary-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4"></div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="btn-open-again" onclick="openSamePackAgain()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-zinc-950 font-extrabold text-sm transition active:scale-95">
+              再开一包
+            </button>
+            <button onclick="showLobby()" class="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-100 font-semibold text-sm transition">
+              返回大厅
+            </button>
+            <button onclick="switchView('collection')" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 text-amber-200 font-semibold text-sm transition">
+              查看馆藏
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 视图2：馆藏图鉴 ==================== -->
+      <section id="view-collection" class="hidden space-y-5">
+        <div class="bg-zinc-900/70 border border-zinc-700/70 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 backdrop-blur-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="filter-search" oninput="renderCollection()" type="text" placeholder="搜索人物姓名..." class="bg-zinc-950 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-amber-500 w-36 sm:w-44" />
+            <select id="filter-dynasty" onchange="renderCollection()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
+              <option value="all">全部朝代</option>
+              <option value="夏商周">夏商周</option>
+              <option value="秦汉">秦汉</option>
+              <option value="魏晋南北朝">魏晋南北朝</option>
+              <option value="隋唐">隋唐</option>
+              <option value="宋元">宋元</option>
+              <option value="明清">明清</option>
+              <option value="近现代">近现代</option>
+            </select>
+            <select id="filter-role" onchange="renderCollection()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
+              <option value="all">全部身份</option>
+              <option value="帝王/领袖">帝王/领袖</option>
+              <option value="将相">将相</option>
+              <option value="文豪">文豪</option>
+              <option value="思想">思想</option>
+              <option value="科技">科技</option>
+            </select>
+            <select id="filter-rarity" onchange="renderCollection()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
+              <option value="all">全部稀有度</option>
+              <option value="oneofone">SSR · 传世孤品</option>
+              <option value="relic">SR · 镇国圣贤</option>
+              <option value="numbered">S · 编数名臣</option>
+              <option value="silver">A · 银折名士</option>
+              <option value="base">B · 普卡人物</option>
+            </select>
+            <select id="filter-status" onchange="renderCollection()" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none">
+              <option value="all">全部状态</option>
+              <option value="owned">已收集</option>
+              <option value="missing">未收集</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between lg:justify-end gap-2">
+            <span id="collection-count" class="text-xs text-zinc-400"></span>
+            <button onclick="sellAllDuplicates()" class="px-3.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-200 text-xs font-semibold transition">
+              卖出全部重复卡
+            </button>
+          </div>
+        </div>
+
+        <div id="collection-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 人物详情与副本卖出弹窗 -->
+  <div id="detail-modal" onclick="if (event.target === this) closeModal()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#161b20] border border-amber-500/35 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center text-sm transition">✕</button>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示容器 -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =====================================================
+    // 1. 稀有度、卡包与品相配置（B / A / S / SR / SSR）
+    // =====================================================
+    const STORAGE_KEY = 'huaxia_cards_save_v1';
+
+    const RARITY_CONFIG = {
+      base:     { badge: 'B',   name: '普卡人物', cls: 'rarity-base',     color: 'text-zinc-300',   baseValue: 40,   aura: 'rgba(161,161,170,0.42)', shimmer: '' },
+      silver:   { badge: 'A',   name: '银折名士', cls: 'rarity-silver',   color: 'text-slate-200',  baseValue: 110,  aura: 'rgba(203,213,225,0.52)', shimmer: 'shimmer-silver' },
+      numbered: { badge: 'S',   name: '编数名臣', cls: 'rarity-numbered', color: 'text-purple-300', baseValue: 280,  aura: 'rgba(168,85,247,0.58)',  shimmer: 'shimmer-silver' },
+      relic:    { badge: 'SR',  name: '镇国圣贤', cls: 'rarity-relic',    color: 'text-red-300',    baseValue: 680,  aura: 'rgba(239,68,68,0.62)',   shimmer: 'shimmer-overlay' },
+      oneofone: { badge: 'SSR', name: '传世孤品', cls: 'rarity-oneofone', color: 'text-amber-300',  baseValue: 2200, aura: 'rgba(251,191,36,0.78)',  shimmer: 'shimmer-overlay' }
+    };
+
+    const PACK_CONFIG = {
+      standard: {
+        name: '史韵标准包', char: '史', price: 150, count: 5, foilCls: 'pack-standard', guarantee: null,
+        odds: { base: 0.52, silver: 0.28, numbered: 0.14, relic: 0.05, oneofone: 0.01 }
+      },
+      master: {
+        name: '华章典藏包', char: '华', price: 400, count: 5, foilCls: 'pack-master', guarantee: 'numbered',
+        odds: { base: 0.28, silver: 0.32, numbered: 0.26, relic: 0.11, oneofone: 0.03 }
+      },
+      royal: {
+        name: '传世尊享包', char: '玺', price: 1000, count: 5, foilCls: 'pack-royal', guarantee: 'relic',
+        odds: { base: 0.08, silver: 0.22, numbered: 0.36, relic: 0.25, oneofone: 0.09 }
+      }
+    };
+
+    const RARITY_ORDER = ['base', 'silver', 'numbered', 'relic', 'oneofone'];
+
+    function getGradeLabel(grade) {
+      if (grade === 10) return '品相·完美';
+      if (grade === 9) return '品相·极品';
+      return '品相·良';
+    }
+
+    // =====================================================
+    // 2. 62 位中国历代著名人物（夏商周至今，不含任何毕姓人物）
+    // =====================================================
+    const CHARACTERS = [
+      // 夏商周 (12)
+      { id: 'yu',          name: '大禹',         dynasty: '夏商周',     era: '夏朝开国',     role: '帝王/领袖', rarity: 'oneofone', gender: 'm', style: 'ancient',  wiki: '禹',       desc: '疏导江河、平息水患，建立夏朝，奠定华夏早期王权与九州秩序。' },
+      { id: 'confucius',   name: '孔子',         dynasty: '夏商周',     era: '春秋末期',     role: '思想',      rarity: 'oneofone', gender: 'm', style: 'scholar',  wiki: '孔子',     desc: '儒家学派创始人，倡导仁爱礼乐与有教无类，深刻塑造中华文明底色两千余年。' },
+      { id: 'laozi',       name: '老子',         dynasty: '夏商周',     era: '春秋晚期',     role: '思想',      rarity: 'relic',    gender: 'm', style: 'sage',     wiki: '老子',     desc: '道家学派鼻祖，著《道德经》，以道法自然、无为而治启迪后世哲学。' },
+      { id: 'shangtang',   name: '商汤',         dynasty: '夏商周',     era: '商朝开国',     role: '帝王/领袖', rarity: 'relic',    gender: 'm', style: 'emperor',  wiki: '商汤',     desc: '仁德兴商，伐夏建国，任用伊尹开创商代数百年基业。' },
+      { id: 'sunwu',       name: '孙武',         dynasty: '夏商周',     era: '春秋晚期',     role: '将相',      rarity: 'relic',    gender: 'm', style: 'general',  wiki: '孙武',     desc: '被尊为兵圣，著《孙子兵法》，其战略思想跨越时空影响世界军事史。' },
+      { id: 'zhougong',    name: '周公旦',       dynasty: '夏商周',     era: '西周初期',     role: '将相',      rarity: 'numbered', gender: 'm', style: 'minister', wiki: '周公旦',   desc: '制礼作乐、辅佐成王，确立宗法分封与礼乐典章制度。' },
+      { id: 'mencius',     name: '孟子',         dynasty: '夏商周',     era: '战国中期',     role: '思想',      rarity: 'numbered', gender: 'm', style: 'scholar',  wiki: '孟子',     desc: '战国儒家代表，倡民贵君轻与浩然正气，被尊为亚圣。' },
+      { id: 'zhuangzi',    name: '庄子',         dynasty: '夏商周',     era: '战国中期',     role: '思想',      rarity: 'numbered', gender: 'm', style: 'sage',     wiki: '庄子',     desc: '道家巨匠，文辞汪洋恣肆，《逍遥游》《齐物论》意境超凡。' },
+      { id: 'quyuan',      name: '屈原',         dynasty: '夏商周',     era: '战国楚国',     role: '文豪',      rarity: 'numbered', gender: 'm', style: 'poet',     wiki: '屈原',     desc: '中国浪漫主义诗歌奠基人，著《离骚》《九歌》，气节感召千秋。' },
+      { id: 'mozi',        name: '墨子',         dynasty: '夏商周',     era: '战国初期',     role: '思想',      rarity: 'silver',   gender: 'm', style: 'artisan',  wiki: '墨子',     desc: '墨家创始人，主张兼爱非攻，并在光学、力学与守城器械上成就卓著。' },
+      { id: 'luban',       name: '鲁班',         dynasty: '夏商周',     era: '春秋末期',     role: '科技',      rarity: 'silver',   gender: 'm', style: 'artisan',  wiki: '鲁班',     desc: '中国古代土木工匠始祖，发明锯子、刨子与多种木作机关。' },
+      { id: 'shangyang',   name: '商鞅',         dynasty: '夏商周',     era: '战国秦国',     role: '将相',      rarity: 'base',     gender: 'm', style: 'minister', wiki: '商鞅',     desc: '主持秦国变法，废井田、奖耕战，为秦日后统一六国奠定制度基础。' },
+
+      // 秦汉 (10)
+      { id: 'qinshihuang', name: '秦始皇',       dynasty: '秦汉',       era: '秦朝开国',     role: '帝王/领袖', rarity: 'oneofone', gender: 'm', style: 'emperor',  wiki: '秦始皇',   desc: '千古一帝，横扫六国建立中央集权帝国，统一度量衡、文字与车轨。' },
+      { id: 'simaqian',    name: '司马迁',       dynasty: '秦汉',       era: '西汉时期',     role: '文豪',      rarity: 'oneofone', gender: 'm', style: 'scholar',  wiki: '司马迁',   desc: '忍辱著成《史记》，开创纪传体通史先河，被誉为史家之绝唱。' },
+      { id: 'hanwudi',     name: '汉武帝',       dynasty: '秦汉',       era: '西汉中期',     role: '帝王/领袖', rarity: 'relic',    gender: 'm', style: 'emperor',  wiki: '汉武帝',   desc: '北击匈奴、开辟丝绸之路、罢黜百家独尊儒术，铸就汉代强盛气象。' },
+      { id: 'zhangheng',   name: '张衡',         dynasty: '秦汉',       era: '东汉时期',     role: '科技',      rarity: 'relic',    gender: 'm', style: 'artisan',  wiki: '张衡',     desc: '发明地动仪与浑天仪，兼通天文历法、数学与文学辞赋的全才巨匠。' },
+      { id: 'liubang',     name: '刘邦',         dynasty: '秦汉',       era: '西汉开国',     role: '帝王/领袖', rarity: 'numbered', gender: 'm', style: 'emperor',  wiki: '汉高祖',   desc: '汉朝开国皇帝，善用萧何、张良、韩信，开启四百年两汉基业。' },
+      { id: 'hanxin',      name: '韩信',         dynasty: '秦汉',       era: '西汉初期',     role: '将相',      rarity: 'numbered', gender: 'm', style: 'general',  wiki: '韩信',     desc: '兵仙之称，明修栈道暗度陈仓、背水一战，用兵出神入化。' },
+      { id: 'huoqubing',   name: '霍去病',       dynasty: '秦汉',       era: '西汉中期',     role: '将相',      rarity: 'silver',   gender: 'm', style: 'general',  wiki: '霍去病',   desc: '冠军侯少年英才，封狼居胥、万里长驱，匈奴闻风远遁。' },
+      { id: 'zhangqian',   name: '张骞',         dynasty: '秦汉',       era: '西汉中期',     role: '将相',      rarity: 'silver',   gender: 'm', style: 'minister', wiki: '张骞',     desc: '两度出使西域，凿空之旅打通横贯亚欧的丝绸之路。' },
+      { id: 'cailun',      name: '蔡伦',         dynasty: '秦汉',       era: '东汉时期',     role: '科技',      rarity: 'base',     gender: 'm', style: 'artisan',  wiki: '蔡伦',     desc: '改进造纸术并推广蔡侯纸，推动人类文明记录与传播的飞跃。' },
+      { id: 'huatuo',      name: '华佗',         dynasty: '秦汉',       era: '东汉末年',     role: '科技',      rarity: 'base',     gender: 'm', style: 'sage',     wiki: '华佗',     desc: '东汉神医，创制麻沸散与五禽戏，开外科麻醉之先河。' },
+
+      // 魏晋南北朝 (7)
+      { id: 'zhugeliang',  name: '诸葛亮',       dynasty: '魏晋南北朝', era: '三国蜀汉',     role: '将相',      rarity: 'relic',    gender: 'm', style: 'minister', wiki: '诸葛亮',   desc: '鞠躬尽瘁死而后已，隆中对定鼎三分，是智慧与忠贞的千古化身。' },
+      { id: 'caocao',      name: '曹操',         dynasty: '魏晋南北朝', era: '东汉末三国',   role: '帝王/领袖', rarity: 'numbered', gender: 'm', style: 'general',  wiki: '曹操',     desc: '杰出政治家、军事家与建安文学领袖，统一北方并赋《短歌行》。' },
+      { id: 'wangxizhi',   name: '王羲之',       dynasty: '魏晋南北朝', era: '东晋时期',     role: '文豪',      rarity: 'numbered', gender: 'm', style: 'poet',     wiki: '王羲之',   desc: '书圣，《兰亭集序》被誉为天下第一行书，风流绝代。' },
+      { id: 'zuchongzhi',  name: '祖冲之',       dynasty: '魏晋南北朝', era: '南朝宋齐',     role: '科技',      rarity: 'numbered', gender: 'm', style: 'artisan',  wiki: '祖冲之',   desc: '首次将圆周率精确到小数点后七位，领先世界近千年。' },
+      { id: 'taoyuanming', name: '陶渊明',       dynasty: '魏晋南北朝', era: '东晋南朝',     role: '文豪',      rarity: 'silver',   gender: 'm', style: 'poet',     wiki: '陶渊明',   desc: '田园诗鼻祖，不为五斗米折腰，《桃花源记》寄托永恒理想。' },
+      { id: 'guanyu',      name: '关羽',         dynasty: '魏晋南北朝', era: '三国蜀汉',     role: '将相',      rarity: 'silver',   gender: 'm', style: 'general',  wiki: '关羽',     desc: '忠义神武，威震华夏，后世尊为武圣，跨越千年香火不绝。' },
+      { id: 'caozhi',      name: '曹植',         dynasty: '魏晋南北朝', era: '三国曹魏',     role: '文豪',      rarity: 'base',     gender: 'm', style: 'poet',     wiki: '曹植',     desc: '才高八斗，《洛神赋》辞藻华美，建安风骨代表诗人。' },
+
+      // 隋唐 (9)
+      { id: 'libai',       name: '李白',         dynasty: '隋唐',       era: '盛唐时期',     role: '文豪',      rarity: 'oneofone', gender: 'm', style: 'poet',     wiki: '李白',     desc: '诗仙，笔落惊风雨、诗成泣鬼神，浪漫主义诗歌巅峰代表。' },
+      { id: 'tangtaizong', name: '李世民',       dynasty: '隋唐',       era: '初唐贞观',     role: '帝王/领袖', rarity: 'relic',    gender: 'm', style: 'emperor',  wiki: '唐太宗',   desc: '唐太宗，虚怀纳谏、文治武功，开创万国来朝的贞观之治。' },
+      { id: 'wuzetian',    name: '武则天',       dynasty: '隋唐',       era: '唐武周时期',   role: '帝王/领袖', rarity: 'relic',    gender: 'f', style: 'empress',  wiki: '武则天',   desc: '中国历史上唯一正统女皇帝，重用贤才、发展科举，承前启后。' },
+      { id: 'dufu',        name: '杜甫',         dynasty: '隋唐',       era: '盛唐转衰',     role: '文豪',      rarity: 'numbered', gender: 'm', style: 'poet',     wiki: '杜甫',     desc: '诗圣，以沉郁顿挫记录时代疾苦，其诗被后世称为诗史。' },
+      { id: 'xuanzang',    name: '玄奘',         dynasty: '隋唐',       era: '初唐贞观',     role: '思想',      rarity: 'numbered', gender: 'm', style: 'monk',     wiki: '玄奘',     desc: '孤身西行天竺十七年，译经逾千卷，著《大唐西域记》。' },
+      { id: 'baijuyi',     name: '白居易',       dynasty: '隋唐',       era: '中唐时期',     role: '文豪',      rarity: 'silver',   gender: 'm', style: 'poet',     wiki: '白居易',   desc: '诗魔，《长恨歌》《琵琶行》传诵千古，通俗雅正兼具。' },
+      { id: 'weizheng',    name: '魏徵',         dynasty: '隋唐',       era: '初唐贞观',     role: '将相',      rarity: 'silver',   gender: 'm', style: 'minister', wiki: '魏徵',     desc: '一代直臣良相，犯颜直谏，被唐太宗赞为明得失之镜。' },
+      { id: 'wangwei',     name: '王维',         dynasty: '隋唐',       era: '盛唐时期',     role: '文豪',      rarity: 'base',     gender: 'm', style: 'poet',     wiki: '王维',     desc: '诗佛，山水田园诗巅峰，诗中有画、画中有诗。' },
+      { id: 'sunsimiao',   name: '孙思邈',       dynasty: '隋唐',       era: '隋唐时期',     role: '科技',      rarity: 'base',     gender: 'm', style: 'sage',     wiki: '孙思邈',   desc: '药王，著《千金方》，倡导大医精诚，仁心济世。' },
+
+      // 宋元 (9)
+      { id: 'sushi',       name: '苏轼',         dynasty: '宋元',       era: '北宋时期',     role: '文豪',      rarity: 'relic',    gender: 'm', style: 'poet',     wiki: '苏轼',     desc: '诗词文书画全才，豪放词宗师，身处逆境依然豁达旷朗。' },
+      { id: 'yuefei',      name: '岳飞',         dynasty: '宋元',       era: '南宋初期',     role: '将相',      rarity: 'numbered', gender: 'm', style: 'general',  wiki: '岳飞',     desc: '精忠报国民族英雄，率岳家军百战百胜，《满江红》荡气回肠。' },
+      { id: 'xinqiji',     name: '辛弃疾',       dynasty: '宋元',       era: '南宋时期',     role: '文豪',      rarity: 'numbered', gender: 'm', style: 'general',  wiki: '辛弃疾',   desc: '词中之龙，文武双全，满腔家国热忱熔铸于豪放壮词之中。' },
+      { id: 'wanganshi',   name: '王安石',       dynasty: '宋元',       era: '北宋中期',     role: '将相',      rarity: 'numbered', gender: 'm', style: 'minister', wiki: '王安石',   desc: '力推熙宁变法以富国强兵，兼具唐宋八大家之一的散文造诣。' },
+      { id: 'liqingzhao',  name: '李清照',       dynasty: '宋元',       era: '两宋之际',     role: '文豪',      rarity: 'silver',   gender: 'f', style: 'lady',     wiki: '李清照',   desc: '千古第一才女，婉约词派集大成者，清丽绝俗又风骨凛然。' },
+      { id: 'baozheng',    name: '包拯',         dynasty: '宋元',       era: '北宋中期',     role: '将相',      rarity: 'silver',   gender: 'm', style: 'minister', wiki: '包拯',     desc: '清正刚直、铁面无私，成为华夏文化中公正清官的象征。' },
+      { id: 'shenkuo',     name: '沈括',         dynasty: '宋元',       era: '北宋晚期',     role: '科技',      rarity: 'base',     gender: 'm', style: 'artisan',  wiki: '沈括',     desc: '著《梦溪笔谈》，涉猎天文、地理、物理、工程等众多科学领域。' },
+      { id: 'luyou',       name: '陆游',         dynasty: '宋元',       era: '南宋时期',     role: '文豪',      rarity: 'base',     gender: 'm', style: 'poet',     wiki: '陆游',     desc: '爱国诗人，一生留诗近万首，至死不忘北伐收复故土。' },
+      { id: 'wentianxiang',name: '文天祥',       dynasty: '宋元',       era: '南宋末年',     role: '将相',      rarity: 'base',     gender: 'm', style: 'minister', wiki: '文天祥',   desc: '留取丹心照汗青，宁死不屈的民族气节光耀史册。' },
+
+      // 明清 (8)
+      { id: 'wangyangming',name: '王阳明',       dynasty: '明清',       era: '明代中期',     role: '思想',      rarity: 'relic',    gender: 'm', style: 'scholar',  wiki: '王守仁',   desc: '心学集大成者，倡知行合一与致良知，立德立功立言三不朽。' },
+      { id: 'zhuyuanzhang',name: '朱元璋',       dynasty: '明清',       era: '明朝开国',     role: '帝王/领袖', rarity: 'numbered', gender: 'm', style: 'emperor',  wiki: '明太祖',   desc: '起于布衣而驱除胡元、建立大明王朝，革除旧弊重塑典章。' },
+      { id: 'zhenghe',     name: '郑和',         dynasty: '明清',       era: '明代前期',     role: '将相',      rarity: 'numbered', gender: 'm', style: 'minister', wiki: '郑和',     desc: '七下西洋，率庞大宝船舰队远航至东非与红海，开启和平航海壮举。' },
+      { id: 'kangxi',      name: '康熙帝',       dynasty: '明清',       era: '清朝盛世',     role: '帝王/领袖', rarity: 'numbered', gender: 'm', style: 'emperor',  wiki: '康熙帝',   desc: '平定三藩、收复台湾、稳固疆域，奠定康乾盛世根基。' },
+      { id: 'lishizhen',   name: '李时珍',       dynasty: '明清',       era: '明代中后期',   role: '科技',      rarity: 'silver',   gender: 'm', style: 'sage',     wiki: '李时珍',   desc: '历时二十七载编撰《本草纲目》，集中国古代药物学之大成。' },
+      { id: 'caoxueqin',   name: '曹雪芹',       dynasty: '明清',       era: '清代中期',     role: '文豪',      rarity: 'silver',   gender: 'm', style: 'poet',     wiki: '曹雪芹',   desc: '字字看来皆是血，写就古典小说巅峰巨著《红楼梦》。' },
+      { id: 'tangbohu',    name: '唐伯虎',       dynasty: '明清',       era: '明代中期',     role: '文豪',      rarity: 'silver',   gender: 'm', style: 'poet',     wiki: '唐寅',     desc: '吴门四家之一，诗书画皆绝，江南风流才子代表。' },
+      { id: 'xuxiake',     name: '徐霞客',       dynasty: '明清',       era: '明代晚期',     role: '科技',      rarity: 'base',     gender: 'm', style: 'scholar',  wiki: '徐霞客',   desc: '徒步考察大好河山三十载，《徐霞客游记》开创喀斯特地貌研究先河。' },
+
+      // 近现代 (7)
+      { id: 'sunyatsen',   name: '孙中山',       dynasty: '近现代',     era: '辛亥革命',     role: '帝王/领袖', rarity: 'oneofone', gender: 'm', style: 'modern',   wiki: '孙中山',   desc: '中国近代民主革命先行者，领导辛亥革命结束两千年君主专制。' },
+      { id: 'maozedong',   name: '毛泽东',       dynasty: '近现代',     era: '近现代',       role: '帝王/领袖', rarity: 'oneofone', gender: 'm', style: 'modern',   wiki: '毛泽东',   desc: '中华人民共和国主要缔造者，深刻改变中国近代历史走向。' },
+      { id: 'zhouenlai',   name: '周恩来',       dynasty: '近现代',     era: '近现代',       role: '将相',      rarity: 'relic',    gender: 'm', style: 'modern',   wiki: '周恩来',   desc: '新中国首任总理与杰出外交家，鞠躬尽瘁赢得海内外广泛敬重。' },
+      { id: 'dengxiaoping',name: '邓小平',       dynasty: '近现代',     era: '改革开放',     role: '帝王/领袖', rarity: 'relic',    gender: 'm', style: 'modern',   wiki: '邓小平',   desc: '中国改革开放与现代化建设总设计师，推动国家经济腾飞。' },
+      { id: 'luxun',       name: '鲁迅',         dynasty: '近现代',     era: '民国时期',     role: '文豪',      rarity: 'numbered', gender: 'm', style: 'modern_g', wiki: '鲁迅',     desc: '现代文学奠基人，以笔为刃唤醒国民精神，作品振聋发聩。' },
+      { id: 'qianxuesen',  name: '钱学森',       dynasty: '近现代',     era: '新中国航天',   role: '科技',      rarity: 'numbered', gender: 'm', style: 'modern_g', wiki: '钱学森',   desc: '两弹一星功勋科学家，中国航天与导弹事业的重要奠基人。' },
+      { id: 'yuanlongping',name: '袁隆平',       dynasty: '近现代',     era: '当代农业',     role: '科技',      rarity: 'numbered', gender: 'm', style: 'modern_s', wiki: '袁隆平',   desc: '杂交水稻之父，一生扎根稻田，为解决全球粮食问题作出巨大贡献。' }
+    ];
+
+    const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
+
+    // =====================================================
+    // 3. 定制国风满版 SVG 肖像生成器 + 维基百科真实画像预加载
+    // =====================================================
+    const PALETTES = {
+      '夏商周':     ['#3b2f1e', '#1a140e', '#c9973e', '#594224'],
+      '秦汉':       ['#361c1c', '#150d0d', '#c74d3b', '#522525'],
+      '魏晋南北朝': ['#1f3038', '#0f181c', '#74b3b8', '#2c4650'],
+      '隋唐':       ['#3c2b1a', '#1a130b', '#e0a943', '#614122'],
+      '宋元':       ['#1f332c', '#0e1714', '#6ab095', '#2a4a3f'],
+      '明清':       ['#3a1d28', '#170c10', '#d46b5e', '#59293b'],
+      '近现代':     ['#232c38', '#11161d', '#93b0d4', '#314154']
+    };
+
+    function generatePortraitSVG(char) {
+      const [bgTop, bgBot, accent, robe] = PALETTES[char.dynasty] || PALETTES['隋唐'];
+      const skin = char.gender === 'f' ? '#f0d3be' : '#dfbe9f';
+      const skinDark = char.gender === 'f' ? '#d4ac92' : '#c09874';
+      const isOld = ['laozi', 'zhuangzi', 'confucius', 'mencius', 'jiangziya', 'sunsimiao', 'lishizhen', 'yuanlongping', 'zhougong', 'xuanzang'].includes(char.id);
+      const hair = isOld ? '#d8d8dc' : '#1b1a1c';
+      const rBorder = char.rarity === 'oneofone' ? '#fbbf24'
+        : char.rarity === 'relic' ? '#f87171'
+        : char.rarity === 'numbered' ? '#c084fc'
+        : accent;
+
+      // 头饰与服饰
+      let headgear = '';
+      let attire = '';
+      let facial = '';
+
+      if (char.style === 'emperor') {
+        headgear = `
+          <rect x="108" y="96" width="84" height="32" rx="4" fill="#181512" stroke="${rBorder}" stroke-width="2"/>
+          <rect x="84" y="88" width="132" height="10" rx="2" fill="#231c14" stroke="#f5c542" stroke-width="2"/>
+          <g stroke="#f7dc7a" stroke-width="1.6" opacity="0.9">
+            <line x1="100" y1="98" x2="100" y2="124"/><line x1="115" y1="98" x2="115" y2="126"/>
+            <line x1="130" y1="98" x2="130" y2="128"/><line x1="150" y1="98" x2="150" y2="128"/>
+            <line x1="170" y1="98" x2="170" y2="128"/><line x1="185" y1="98" x2="185" y2="126"/>
+            <line x1="200" y1="98" x2="200" y2="124"/>
+          </g>`;
+        attire = `
+          <path d="M52 420 L68 292 Q100 264 150 264 Q200 264 232 292 L248 420 Z" fill="#1f1712" stroke="#f5c542" stroke-width="2.5"/>
+          <path d="M126 266 L150 322 L174 266" fill="none" stroke="#f5c542" stroke-width="5"/>
+          <circle cx="150" cy="356" r="24" fill="none" stroke="#f5c542" stroke-width="2" opacity="0.5"/>`;
+        facial = `<path d="M132 222 Q150 242 168 222 L162 252 Q150 262 138 252 Z" fill="${hair}" opacity="0.82"/>`;
+      } else if (char.style === 'empress') {
+        headgear = `
+          <ellipse cx="150" cy="126" rx="48" ry="30" fill="#18161a"/>
+          <path d="M104 114 Q150 68 196 114 L182 126 Q150 96 118 126 Z" fill="#d9a12b" stroke="#fde68a" stroke-width="1.5"/>
+          <circle cx="150" cy="96" r="7" fill="#ef4444" stroke="#fde68a" stroke-width="1.5"/>
+          <line x1="100" y1="120" x2="88" y2="152" stroke="#fde68a" stroke-width="2"/>
+          <line x1="200" y1="120" x2="212" y2="152" stroke="#fde68a" stroke-width="2"/>`;
+        attire = `
+          <path d="M56 420 L74 294 Q108 268 150 268 Q192 268 226 294 L244 420 Z" fill="#6b1818" stroke="#f5c542" stroke-width="2"/>
+          <path d="M126 270 L150 326 L174 270" fill="none" stroke="#f5c542" stroke-width="4.5"/>`;
+      } else if (char.style === 'general') {
+        headgear = `
+          <path d="M104 148 Q150 86 196 148 L192 130 Q150 76 108 130 Z" fill="#3a3d45" stroke="${rBorder}" stroke-width="2"/>
+          <path d="M150 64 Q166 78 154 100 Q140 84 150 64 Z" fill="#dc2626"/>
+          <rect x="142" y="96" width="16" height="10" rx="2" fill="#f5c542"/>`;
+        attire = `
+          <path d="M46 420 L64 288 Q96 260 150 260 Q204 260 236 288 L254 420 Z" fill="#2c3038" stroke="#9ca3af" stroke-width="2"/>
+          <path d="M62 292 L114 278 L114 334 L58 342 Z" fill="#4b5563" stroke="${rBorder}" stroke-width="1.5"/>
+          <path d="M238 292 L186 278 L186 334 L242 342 Z" fill="#4b5563" stroke="${rBorder}" stroke-width="1.5"/>
+          <circle cx="150" cy="316" r="18" fill="#374151" stroke="#f5c542" stroke-width="2.5"/>`;
+        facial = `<path d="M128 220 Q150 248 172 220 L164 256 Q150 266 136 256 Z" fill="${hair}" opacity="0.88"/>`;
+      } else if (char.style === 'lady') {
+        headgear = `
+          <ellipse cx="150" cy="134" rx="46" ry="34" fill="#18161a"/>
+          <circle cx="150" cy="100" r="20" fill="#18161a"/>
+          <line x1="120" y1="104" x2="188" y2="94" stroke="#f5d07a" stroke-width="3"/>
+          <circle cx="188" cy="94" r="4.5" fill="#7dd3c0"/>`;
+        attire = `
+          <path d="M60 420 L78 296 Q112 272 150 272 Q188 272 222 296 L240 420 Z" fill="#2f524a" stroke="#a7d7c5" stroke-width="1.5"/>
+          <path d="M124 274 L150 328 L176 274" fill="none" stroke="#e2f1ec" stroke-width="4"/>`;
+      } else if (char.style === 'monk') {
+        headgear = `<ellipse cx="150" cy="132" rx="42" ry="30" fill="${skinDark}" opacity="0.35"/>`;
+        attire = `
+          <path d="M56 420 L74 294 Q108 266 150 266 Q192 266 226 294 L244 420 Z" fill="#8c3b1b" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M84 282 Q150 368 216 286" fill="none" stroke="#f5c542" stroke-width="3" opacity="0.7"/>`;
+      } else if (char.style === 'modern' || char.style === 'modern_g' || char.style === 'modern_s') {
+        headgear = `
+          <path d="M108 154 Q112 108 150 108 Q188 108 192 154 Q182 132 150 130 Q118 132 108 154 Z" fill="${hair}"/>`;
+        const jacketColor = char.style === 'modern_s' ? '#36495c' : '#2a3038';
+        attire = `
+          <path d="M54 420 L72 288 Q106 266 150 266 Q194 266 228 288 L246 420 Z" fill="${jacketColor}" stroke="#64748b" stroke-width="1.8"/>
+          <path d="M128 268 L150 296 L172 268" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+          <line x1="150" y1="296" x2="150" y2="416" stroke="#475569" stroke-width="2"/>
+          <circle cx="150" cy="316" r="2.5" fill="#94a3b8"/>
+          <circle cx="150" cy="346" r="2.5" fill="#94a3b8"/>
+          <rect x="172" y="314" width="28" height="4" rx="1" fill="#64748b" opacity="0.6"/>`;
+        if (char.style === 'modern_g' || char.style === 'modern_s') {
+          facial = `
+            <circle cx="133" cy="176" r="11" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+            <circle cx="167" cy="176" r="11" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+            <line x1="144" y1="176" x2="156" y2="176" stroke="#1e293b" stroke-width="2.2"/>`;
+        }
+        if (char.id === 'luxun') {
+          facial += `<rect x="130" y="206" width="40" height="8" rx="3" fill="#18181b"/>`;
+        }
+      } else if (char.style === 'minister') {
+        headgear = `
+          <rect x="116" y="102" width="68" height="32" rx="6" fill="#18181b" stroke="${rBorder}" stroke-width="1.5"/>
+          <rect x="64" y="114" width="54" height="8" rx="4" fill="#18181b"/>
+          <rect x="182" y="114" width="54" height="8" rx="4" fill="#18181b"/>`;
+        attire = `
+          <path d="M56 420 L74 294 Q108 268 150 268 Q192 268 226 294 L244 420 Z" fill="${robe}" stroke="${accent}" stroke-width="1.8"/>
+          <rect x="130" y="308" width="40" height="34" rx="3" fill="#f5c542" opacity="0.32" stroke="#f5c542" stroke-width="1.4"/>
+          <path d="M128 270 L150 302 L172 270" fill="none" stroke="#f1f5f9" stroke-width="4"/>`;
+        facial = `<path d="M134 220 Q150 236 166 220 L158 266 Q150 278 142 266 Z" fill="${hair}" opacity="0.82"/>`;
+      } else {
+        // scholar / poet / sage / artisan / ancient
+        headgear = `
+          <path d="M110 144 Q118 102 150 100 Q182 102 190 144 Z" fill="${char.style === 'sage' ? '#2c3531' : '#1c1917'}"/>
+          <rect x="132" y="92" width="36" height="16" rx="6" fill="#292524" stroke="${accent}" stroke-width="1.2"/>
+          <line x1="126" y1="98" x2="174" y2="98" stroke="${accent}" stroke-width="2"/>`;
+        attire = `
+          <path d="M56 420 L74 294 Q108 268 150 268 Q192 268 226 294 L244 420 Z" fill="${robe}" stroke="${accent}" stroke-width="1.6"/>
+          <path d="M122 270 L154 338 L178 270" fill="none" stroke="#e7e5e4" stroke-width="4.5" opacity="0.85"/>`;
+        if (char.gender === 'm') {
+          facial = `<path d="M134 222 Q150 242 166 222 Q160 282 150 296 Q140 282 134 222 Z" fill="${hair}" opacity="${isOld ? '0.92' : '0.78'}"/>`;
+        }
+      }
+
+      const gradId = `g-${char.id}-${Math.floor(Math.random() * 1e6)}`;
+
+      return `
+        <svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${bgTop}"/>
+              <stop offset="62%" stop-color="${bgBot}"/>
+              <stop offset="100%" stop-color="#0a0c0e"/>
+            </linearGradient>
+            <radialGradient id="halo-${gradId}" cx="50%" cy="38%" r="48%">
+              <stop offset="0%" stop-color="${rBorder}" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="${rBorder}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- 背景底色与背光 -->
+          <rect width="300" height="420" fill="url(#${gradId})"/>
+          <circle cx="150" cy="168" r="132" fill="url(#halo-${gradId})"/>
+          <circle cx="150" cy="162" r="92" fill="none" stroke="${rBorder}" stroke-width="1" stroke-dasharray="4 6" opacity="0.32"/>
+
+          <!-- 远山水墨剪影 -->
+          <path d="M0 300 Q55 242 110 278 T230 246 T300 282 L300 420 L0 420 Z" fill="${accent}" opacity="0.14"/>
+          <path d="M0 330 Q80 286 155 316 T300 296 L300 420 L0 420 Z" fill="#000000" opacity="0.35"/>
+
+          <!-- 祥云点缀 -->
+          <g fill="${accent}" opacity="0.16">
+            <ellipse cx="46" cy="108" rx="34" ry="8"/>
+            <ellipse cx="64" cy="100" rx="20" ry="7"/>
+            <ellipse cx="252" cy="138" rx="30" ry="7"/>
+          </g>
+
+          <!-- 服饰 -->
+          ${attire}
+
+          <!-- 颈部与脸部 -->
+          <rect x="134" y="218" width="32" height="58" rx="8" fill="${skinDark}"/>
+          <ellipse cx="150" cy="176" rx="40" ry="50" fill="${skin}"/>
+          <ellipse cx="110" cy="178" rx="6" ry="12" fill="${skinDark}"/>
+          <ellipse cx="190" cy="178" rx="6" ry="12" fill="${skinDark}"/>
+
+          <!-- 五官 -->
+          <path d="M123 163 Q134 157 143 163" fill="none" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M157 163 Q166 157 177 163" fill="none" stroke="${hair}" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="133" cy="176" rx="4" ry="3.2" fill="#18181b"/>
+          <ellipse cx="167" cy="176" rx="4" ry="3.2" fill="#18181b"/>
+          <path d="M150 176 L147 195 Q150 198 154 195" fill="none" stroke="${skinDark}" stroke-width="2"/>
+          <path d="M139 208 Q150 214 161 208" fill="none" stroke="#8a4d42" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- 胡须/眼镜与头饰 -->
+          ${facial}
+          ${headgear}
+
+          <!-- 右下暗纹篆印 -->
+          <rect x="242" y="22" width="34" height="34" rx="4" fill="#991b1b" opacity="0.82"/>
+          <text x="259" y="45" text-anchor="middle" fill="#fde68a" font-family="serif" font-size="18" font-weight="bold">${char.name.slice(-1)}</text>
+        </svg>`;
+    }
+
+    // 维基百科真实画像缓存（先秒显SVG，成功后再无感覆盖，失败完全静默）
+    const wikiImageCache = {};
+    function attachWikiPortrait(imgEl, char) {
+      if (!imgEl || !char.wiki) return;
+      const key = char.id;
+      if (wikiImageCache[key] === 'none') return;
+      if (wikiImageCache[key]) {
+        const pre = new Image();
+        pre.onload = () => {
+          imgEl.src = wikiImageCache[key];
+          imgEl.classList.add('loaded');
+        };
+        pre.src = wikiImageCache[key];
+        return;
+      }
+      fetch(`https://zh.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(char.wiki)}`)
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          const url = data && data.thumbnail && data.thumbnail.source;
+          if (!url) {
+            wikiImageCache[key] = 'none';
+            return;
+          }
+          const pre = new Image();
+          pre.crossOrigin = 'anonymous';
+          pre.onload = () => {
+            wikiImageCache[key] = url;
+            imgEl.src = url;
+            imgEl.classList.add('loaded');
+          };
+          pre.onerror = () => { wikiImageCache[key] = 'none'; };
+          pre.src = url;
+        })
+        .catch(() => { wikiImageCache[key] = 'none'; });
+    }
+
+    function buildFullBleedCardFront(card, opts = {}) {
+      const char = CHAR_MAP[card.charId];
+      const rConf = RARITY_CONFIG[card.rarity];
+      const isLarge = !!opts.large;
+      const showNew = !!card.isNew;
+
+      return `
+        <div class="relative w-full h-full rounded-[15px] overflow-hidden ${rConf.cls}">
+          <!-- 满版国风立绘（秒开兜底） -->
+          <div class="absolute inset-0 w-full h-full">${generatePortraitSVG(char)}</div>
+          <!-- 后台异步预加载真实画像覆盖层 -->
+          <img alt="${char.name}" data-wiki-id="${char.id}" class="wiki-img absolute inset-0 w-full h-full object-cover object-top" />
+          <!-- 渐变遮罩确保底部文字清晰 -->
+          <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent 42% to-black/92 pointer-events-none"></div>
+          ${rConf.shimmer ? `<div class="${rConf.shimmer}"></div>` : ''}
+
+          <!-- 顶部角标 -->
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-1 z-10">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-black/75 border border-white/25 text-[11px] font-black tracking-wide ${rConf.color}">
+                ${rConf.badge}
+              </span>
+              ${card.serial ? `<span class="px-1.5 py-0.5 rounded-md bg-black/75 border border-amber-400/45 text-[10px] font-bold text-amber-200 tabular-nums">${card.serial}</span>` : ''}
+              ${showNew ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500 text-zinc-950 text-[10px] font-extrabold">NEW</span>` : ''}
+            </div>
+            <span class="px-1.5 py-0.5 rounded-md bg-black/70 border border-white/15 text-[10px] text-zinc-200 font-medium">
+              ${char.dynasty}
+            </span>
+          </div>
+
+          <!-- 底部信息 -->
+          <div class="absolute bottom-0 left-0 right-0 p-3 z-10 space-y-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-serif-sc font-black ${isLarge ? 'text-2xl' : 'text-base'} leading-tight ${char.rarity === 'oneofone' ? 'text-gold-foil' : 'text-white'} drop-shadow">
+                ${char.name}
+              </div>
+              <span class="text-[10px] text-zinc-200/90 shrink-0">${char.role}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] border-t border-white/20 pt-1">
+              <span class="text-zinc-200">${getGradeLabel(card.grade)}</span>
+              <span class="text-amber-300 font-bold tabular-nums">${card.value} 币</span>
+            </div>
+            ${isLarge ? `<div class="text-[11px] text-zinc-300/90 line-clamp-2 pt-0.5">${char.desc}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function hydrateWikiImages(container) {
+      if (!container) return;
+      container.querySelectorAll('img[data-wiki-id]').forEach(img => {
+        const c = CHAR_MAP[img.getAttribute('data-wiki-id')];
+        if (c) attachWikiPortrait(img, c);
+      });
+    }
+
+    // =====================================================
+    // 4. Web Audio API 合成音效与震动反馈
+    // =====================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊 音效' : '🔇 静音';
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playTearSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const bufSize = ctx.sampleRate * 0.24;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function playFlipSound(rarity) {
+      playTone(420, 0.09, 'triangle', 0.06, 0);
+      if (rarity === 'silver') {
+        playTone(587, 0.22, 'sine', 0.07, 0.04);
+      } else if (rarity === 'numbered') {
+        playTone(523, 0.25, 'triangle', 0.09, 0.03);
+        playTone(784, 0.34, 'sine', 0.09, 0.11);
+      } else if (rarity === 'relic') {
+        playTone(440, 0.32, 'triangle', 0.1, 0.02);
+        playTone(659, 0.38, 'sine', 0.1, 0.1);
+        playTone(880, 0.45, 'sine', 0.11, 0.18);
+      } else if (rarity === 'oneofone') {
+        playTone(261, 0.9, 'sine', 0.14, 0);
+        playTone(523, 0.7, 'triangle', 0.12, 0.06);
+        playTone(659, 0.7, 'sine', 0.11, 0.14);
+        playTone(784, 0.85, 'sine', 0.12, 0.22);
+        playTone(1046, 1.0, 'sine', 0.13, 0.32);
+      }
+    }
+
+    function triggerHapticsAndShake(rarity) {
+      try {
+        if (navigator.vibrate) {
+          if (rarity === 'numbered') navigator.vibrate(45);
+          else if (rarity === 'relic') navigator.vibrate([65, 45, 90]);
+          else if (rarity === 'oneofone') navigator.vibrate([100, 40, 120, 40, 180]);
+        }
+      } catch (e) {}
+
+      const root = document.getElementById('app-root');
+      root.classList.remove('shake-soft', 'shake-hard');
+      void root.offsetWidth;
+      if (rarity === 'relic') root.classList.add('shake-soft');
+      if (rarity === 'oneofone') root.classList.add('shake-hard');
+
+      if (rarity === 'numbered' || rarity === 'relic' || rarity === 'oneofone') {
+        const halo = document.createElement('div');
+        halo.className = 'gold-halo';
+        halo.style.background = `radial-gradient(circle, ${RARITY_CONFIG[rarity].aura} 0%, transparent 70%)`;
+        document.body.appendChild(halo);
+        setTimeout(() => halo.remove(), 950);
+      }
+    }
+
+    // =====================================================
+    // 5. Canvas 粒子爆发系统
+    // =====================================================
+    const pCanvas = document.getElementById('particle-canvas');
+    const pCtx = pCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeParticleCanvas() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeParticleCanvas);
+    resizeParticleCanvas();
+
+    function spawnParticles(rarity) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const count = rarity === 'oneofone' ? 88 : rarity === 'relic' ? 52 : rarity === 'numbered' ? 32 : rarity === 'silver' ? 18 : 8;
+      const colors = rarity === 'oneofone' ? ['#fde047', '#f59e0b', '#ffffff', '#fbbf24']
+        : rarity === 'relic' ? ['#f87171', '#fbbf24', '#ef4444', '#ffffff']
+        : rarity === 'numbered' ? ['#c084fc', '#a855f7', '#5eead4', '#ffffff']
+        : rarity === 'silver' ? ['#e2e8f0', '#94a3b8', '#ffffff']
+        : ['#a1a1aa', '#71717a'];
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (rarity === 'oneofone' ? 4 : 2.5) + Math.random() * (rarity === 'oneofone' ? 9 : 6);
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 2.5 + Math.random() * (rarity === 'oneofone' ? 5 : 3.5),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+          decay: 0.015 + Math.random() * 0.016
+        });
+      }
+    }
+
+    function animateParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= p.decay;
+        pCtx.globalAlpha = Math.max(0, p.life);
+        pCtx.fillStyle = p.color;
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+      pCtx.globalAlpha = 1;
+      requestAnimationFrame(animateParticles);
+    }
+
+    // =====================================================
+    // 6. 游戏存档与核心抽卡逻辑
+    // =====================================================
+    let state = { coins: 3000, owned: [], recentHits: [] };
+    let currentPackType = 'standard';
+    let currentPackCards = [];
+    let currentIndex = 0;
+    let cardPhase = 'idle'; // 'idle' | 'back' | 'flipping' | 'revealed' | 'transitioning'
+    let autoTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.coins === 'number') state.coins = parsed.coins;
+          if (Array.isArray(parsed.owned)) {
+            // 自动过滤已删除的无效 ID（确保旧存档也不会引用不存在的人物）
+            state.owned = parsed.owned.filter(c => c && CHAR_MAP[c.charId]);
+          }
+          if (Array.isArray(parsed.recentHits)) {
+            state.recentHits = parsed.recentHits.filter(h => h && CHAR_MAP[h.charId]).slice(0, 8);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('stat-coins').textContent = state.coins.toLocaleString();
+      const uniqueOwned = new Set(state.owned.map(c => c.charId)).size;
+      document.getElementById('stat-progress').textContent = `${uniqueOwned}/${CHARACTERS.length}`;
+      const totalVal = state.owned.reduce((acc, c) => acc + (c.value || 0), 0);
+      document.getElementById('stat-value').textContent = totalVal.toLocaleString();
+      renderRecentHits();
+    }
+
+    function renderRecentHits() {
+      const bar = document.getElementById('recent-hits-bar');
+      const list = document.getElementById('recent-hits-list');
+      if (!state.recentHits.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      list.innerHTML = state.recentHits.map(h => {
+        const char = CHAR_MAP[h.charId];
+        const rConf = RARITY_CONFIG[h.rarity];
+        return `<span class="px-2.5 py-1 rounded-lg bg-zinc-950/90 border border-zinc-700 text-xs flex items-center gap-1.5">
+          <b class="${rConf.color}">${rConf.badge}</b>
+          <span class="text-zinc-100">${char.name}</span>
+          ${h.serial ? `<span class="text-amber-300/90 text-[10px]">${h.serial}</span>` : ''}
+        </span>`;
+      }).join('');
+    }
+
+    function rollRarity(odds) {
+      const r = Math.random();
+      let sum = 0;
+      for (const k of RARITY_ORDER) {
+        sum += odds[k] || 0;
+        if (r <= sum) return k;
+      }
+      return 'base';
+    }
+
+    function createCardFromRarity(rarity) {
+      const pool = CHARACTERS.filter(c => c.rarity === rarity);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const rConf = RARITY_CONFIG[rarity];
+
+      // 8 / 9 / 10 品相
+      const gr = Math.random();
+      const grade = gr < 0.2 ? 10 : gr < 0.58 ? 9 : 8;
+      const gradeMult = grade === 10 ? 2.0 : grade === 9 ? 1.35 : 1.0;
+
+      // 编号
+      let serial = '';
+      if (rarity === 'oneofone') {
+        serial = '1/1';
+      } else if (rarity === 'numbered') {
+        const cap = Math.random() < 0.28 ? 25 : 99;
+        const num = 1 + Math.floor(Math.random() * cap);
+        serial = `${String(num).padStart(2, '0')}/${cap}`;
+      } else if (rarity === 'relic') {
+        const cap = 15;
+        const num = 1 + Math.floor(Math.random() * cap);
+        serial = `${String(num).padStart(2, '0')}/${cap}`;
+      }
+
+      const value = Math.round(rConf.baseValue * gradeMult * (0.92 + Math.random() * 0.18));
+      const alreadyOwned = state.owned.some(c => c.charId === chosen.id);
+
+      return {
+        uid: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        charId: chosen.id,
+        rarity,
+        grade,
+        serial,
+        value,
+        isNew: !alreadyOwned
+      };
+    }
+
+    function setPackStage(name) {
+      document.getElementById('stage-lobby').classList.toggle('hidden', name !== 'lobby');
+      document.getElementById('stage-tear').classList.toggle('hidden', name !== 'tear');
+      document.getElementById('stage-reveal').classList.toggle('hidden', name !== 'reveal');
+      document.getElementById('stage-summary').classList.toggle('hidden', name !== 'summary');
+    }
+
+    function clearAutoTimer() {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function onAutoOptChange() {
+      clearAutoTimer();
+      if (document.getElementById('opt-auto-flip').checked) {
+        if (cardPhase === 'back' || cardPhase === 'revealed') {
+          scheduleAutoNext();
+        }
+      }
+    }
+
+    function showLobby() {
+      clearAutoTimer();
+      cardPhase = 'idle';
+      setPackStage('lobby');
+    }
+
+    function buyPack(type) {
+      const cfg = PACK_CONFIG[type];
+      if (!cfg) return;
+      if (state.coins < cfg.price) {
+        showToast('币不足啦！可以去「馆藏图鉴」卖出重复卡，或点右上角领 +1000 补给', 'warn');
+        return;
+      }
+      clearAutoTimer();
+      currentPackType = type;
+      state.coins -= cfg.price;
+
+      // 生成本包卡片
+      const cards = [];
+      for (let i = 0; i < cfg.count; i++) {
+        cards.push(createCardFromRarity(rollRarity(cfg.odds)));
+      }
+      // 触发保底
+      if (cfg.guarantee) {
+        const minIdx = RARITY_ORDER.indexOf(cfg.guarantee);
+        const hasHit = cards.some(c => RARITY_ORDER.indexOf(c.rarity) >= minIdx);
+        if (!hasHit) {
+          const hitRarity = Math.random() < 0.22 && minIdx + 1 < RARITY_ORDER.length
+            ? RARITY_ORDER[minIdx + 1]
+            : cfg.guarantee;
+          cards[cards.length - 1] = createCardFromRarity(hitRarity);
+        }
+      }
+
+      // 将同包内首次出现标记好并入库
+      const seenInPack = new Set(state.owned.map(c => c.charId));
+      cards.forEach(c => {
+        c.isNew = !seenInPack.has(c.charId);
+        seenInPack.add(c.charId);
+        state.owned.push({ uid: c.uid, charId: c.charId, rarity: c.rarity, grade: c.grade, serial: c.serial, value: c.value });
+        if (RARITY_ORDER.indexOf(c.rarity) >= 2) {
+          state.recentHits.unshift({ charId: c.charId, rarity: c.rarity, serial: c.serial });
+        }
+      });
+      state.recentHits = state.recentHits.slice(0, 8);
+      saveState();
+      updateHeaderStats();
+
+      // 准备撕包视觉与包内最高稀有度光晕预警
+      currentPackCards = cards;
+      currentIndex = 0;
+      cardPhase = 'idle';
+
+      const maxIdx = Math.max(...cards.map(c => RARITY_ORDER.indexOf(c.rarity)));
+      const maxRarity = RARITY_ORDER[maxIdx];
+      const maxConf = RARITY_CONFIG[maxRarity];
+
+      const packVisual = document.getElementById('tear-pack-visual');
+      packVisual.className = `pack-foil ${cfg.foilCls} w-60 sm:w-64 aspect-[2/3] flex flex-col justify-between relative z-10`;
+      document.getElementById('tear-pack-char').textContent = cfg.char;
+      document.getElementById('tear-pack-title').textContent = cfg.name;
+      document.getElementById('tear-glow-ring').style.background = maxConf.aura;
+
+      const badge = document.getElementById('tear-aura-badge');
+      badge.textContent = maxIdx >= 4
+        ? '✦ 异象预警！内含 SSR 传世孤品气息，点击撕包！'
+        : maxIdx === 3
+        ? '✦ 金芒隐现！内含 SR 镇国圣贤气息，点击撕包！'
+        : maxIdx === 2
+        ? '✦ 紫气微动！内含 S 编数名臣气息，点击撕包！'
+        : '点击屏幕任意处撕开包装';
+
+      setPackStage('tear');
+    }
+
+    function tearCurrentPack() {
+      const packVisual = document.getElementById('tear-pack-visual');
+      if (packVisual.classList.contains('animate-pack-shake')) return;
+      playTearSound();
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      packVisual.classList.add('animate-pack-shake');
+
+      setTimeout(() => {
+        packVisual.classList.remove('animate-pack-shake');
+        currentIndex = 0;
+        setPackStage('reveal');
+        renderCardBack(currentIndex);
+        if (document.getElementById('opt-auto-flip').checked) {
+          scheduleAutoNext();
+        }
+      }, 420);
+    }
+
+    function renderCardBack(idx) {
+      const slot = document.getElementById('single-card-slot');
+      document.getElementById('reveal-counter').textContent = `第 ${idx + 1} / ${currentPackCards.length} 张`;
+      document.getElementById('reveal-hint').textContent = '点击屏幕任意位置启封';
+
+      slot.innerHTML = `
+        <div id="active-card-shell" class="reveal-card-shell is-entering">
+          <div id="face-back" class="card-back-surface flex flex-col items-center justify-center gap-4">
+            <div class="w-20 h-20 rounded-full border-2 border-amber-400/80 bg-black/45 flex items-center justify-center shadow-lg shadow-amber-500/20">
+              <span class="font-serif-sc text-4xl font-black text-gold-foil">華</span>
+            </div>
+            <div class="text-xs tracking-[0.25em] text-amber-200/85 font-semibold">点击启封</div>
+          </div>
+          <div id="face-front" class="hidden w-full h-full"></div>
+        </div>`;
+      cardPhase = 'back';
+    }
+
+    function onRevealStageClick() {
+      if (cardPhase === 'back') {
+        clearAutoTimer();
+        flipActiveCard();
+      } else if (cardPhase === 'revealed') {
+        clearAutoTimer();
+        advanceAndFlipNext();
+      }
+    }
+
+    // 两段式翻卡：0 -> 90deg（卡背转侧），中点切换正面，-90deg -> 0deg（绝不卡背）
+    function flipActiveCard() {
+      const shell = document.getElementById('active-card-shell');
+      const faceBack = document.getElementById('face-back');
+      const faceFront = document.getElementById('face-front');
+      const card = currentPackCards[currentIndex];
+      if (!shell || !faceBack || !faceFront || !card) return;
+
+      cardPhase = 'flipping';
+      shell.classList.remove('is-entering', 'is-leaving');
+      // 预先填入正面内容，保证中点切换零延迟
+      faceFront.innerHTML = buildFullBleedCardFront(card, { large: true });
+      hydrateWikiImages(faceFront);
+
+      // 第一段：卡背旋转至侧面 90deg
+      void shell.offsetWidth;
+      shell.classList.add('flip-out-half');
+
+      setTimeout(() => {
+        // 中点切换：隐藏卡背，显示正面
+        faceBack.classList.add('hidden');
+        faceFront.classList.remove('hidden');
+
+        shell.classList.remove('flip-out-half');
+        shell.classList.add('flip-in-start');
+        void shell.offsetWidth;
+
+        // 第二段：正面从 -90deg 展开到 0deg
+        shell.classList.remove('flip-in-start');
+        shell.classList.add('flip-in-end');
+
+        // 同步触发音效、粒子、震动与金光
+        playFlipSound(card.rarity);
+        spawnParticles(card.rarity);
+        triggerHapticsAndShake(card.rarity);
+
+        const isLast = currentIndex >= currentPackCards.length - 1;
+        document.getElementById('reveal-hint').textContent = isLast
+          ? '点击屏幕任意位置，查看本包汇总'
+          : '点击屏幕任意位置，直接翻开下一张';
+
+        setTimeout(() => {
+          cardPhase = 'revealed';
+          if (document.getElementById('opt-auto-flip').checked) {
+            scheduleAutoNext();
+          }
+        }, 280);
+      }, 190);
+    }
+
+    function advanceAndFlipNext() {
+      if (currentIndex >= currentPackCards.length - 1) {
+        showPackSummary();
+        return;
+      }
+      cardPhase = 'transitioning';
+      const shell = document.getElementById('active-card-shell');
+      if (shell) shell.classList.add('is-leaving');
+
+      setTimeout(() => {
+        currentIndex++;
+        renderCardBack(currentIndex);
+        // 仅点一下：新卡挂载后立刻自动翻开
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            flipActiveCard();
+          });
+        });
+      }, 180);
+    }
+
+    function scheduleAutoNext() {
+      clearAutoTimer();
+      const fast = document.getElementById('opt-speed').value === 'fast';
+      if (cardPhase === 'back') {
+        autoTimer = setTimeout(() => {
+          if (cardPhase === 'back') flipActiveCard();
+        }, fast ? 240 : 480);
+      } else if (cardPhase === 'revealed') {
+        const card = currentPackCards[currentIndex];
+        const isHigh = card && RARITY_ORDER.indexOf(card.rarity) >= 2;
+        const wait = fast ? (isHigh ? 680 : 380) : (isHigh ? 1300 : 750);
+        autoTimer = setTimeout(() => {
+          if (cardPhase === 'revealed') advanceAndFlipNext();
+        }, wait);
+      }
+    }
+
+    function skipToSummary() {
+      clearAutoTimer();
+      showPackSummary();
+    }
+
+    function showPackSummary() {
+      clearAutoTimer();
+      cardPhase = 'idle';
+      const totalValue = currentPackCards.reduce((sum, c) => sum + c.value, 0);
+      const newCount = currentPackCards.filter(c => c.isNew).length;
+      document.getElementById('summary-stats').textContent =
+        `本包总估值 ${totalValue.toLocaleString()} 币 · 新解锁图鉴 ${newCount} 位`;
+
+      const grid = document.getElementById('summary-grid');
+      grid.innerHTML = currentPackCards.map(c => `
+        <button onclick="openCharacterDetail('${c.charId}')" class="aspect-[5/7] w-full text-left rounded-[15px] transition hover:-translate-y-1 hover:shadow-xl cursor-pointer">
+          ${buildFullBleedCardFront(c, { large: false })}
+        </button>`).join('');
+      hydrateWikiImages(grid);
+
+      const cfg = PACK_CONFIG[currentPackType];
+      document.getElementById('btn-open-again').textContent = `再开一包 (${cfg.price}币)`;
+      setPackStage('summary');
+
+      if (document.getElementById('opt-auto-pack').checked && state.coins >= cfg.price) {
+        autoTimer = setTimeout(() => {
+          if (!document.getElementById('stage-summary').classList.contains('hidden')) {
+            buyPack(currentPackType);
+            setTimeout(() => tearCurrentPack(), 380);
+          }
+        }, 1200);
+      }
+    }
+
+    function openSamePackAgain() {
+      buyPack(currentPackType);
+    }
+
+    // =====================================================
+    // 7. 馆藏图鉴、筛选、详情弹窗与卖出回血
+    // =====================================================
+    function renderCollection() {
+      const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+      const dynasty = document.getElementById('filter-dynasty').value;
+      const role = document.getElementById('filter-role').value;
+      const rarity = document.getElementById('filter-rarity').value;
+      const status = document.getElementById('filter-status').value;
+
+      const byChar = {};
+      state.owned.forEach(c => {
+        if (!byChar[c.charId]) byChar[c.charId] = [];
+        byChar[c.charId].push(c);
+      });
+
+      const list = CHARACTERS.filter(ch => {
+        if (q && !ch.name.toLowerCase().includes(q) && !ch.desc.toLowerCase().includes(q)) return false;
+        if (dynasty !== 'all' && ch.dynasty !== dynasty) return false;
+        if (role !== 'all' && ch.role !== role) return false;
+        if (rarity !== 'all' && ch.rarity !== rarity) return false;
+        const ownedCount = (byChar[ch.id] || []).length;
+        if (status === 'owned' && ownedCount === 0) return false;
+        if (status === 'missing' && ownedCount > 0) return false;
+        return true;
+      }).sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
+
+      document.getElementById('collection-count').textContent = `显示 ${list.length} / ${CHARACTERS.length} 位`;
+
+      const grid = document.getElementById('collection-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-400 text-sm">没有匹配该筛选条件的人物</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(ch => {
+        const copies = (byChar[ch.id] || []).slice().sort((a, b) => b.value - a.value);
+        const rConf = RARITY_CONFIG[ch.rarity];
+        if (!copies.length) {
+          return `
+            <div class="aspect-[5/7] w-full rounded-[15px] border border-zinc-800 bg-zinc-950/80 flex flex-col items-center justify-center p-3 text-center gap-2 opacity-70">
+              <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] font-bold ${rConf.color}">${rConf.badge}</span>
+              <div class="font-serif-sc text-2xl text-zinc-600">？</div>
+              <div class="text-xs text-zinc-500 font-medium">${ch.dynasty} · ${ch.role}</div>
+              <div class="text-[10px] text-zinc-600">尚未收录</div>
+            </div>`;
+        }
+        const best = copies[0];
+        return `
+          <button onclick="openCharacterDetail('${ch.id}')" class="relative aspect-[5/7] w-full text-left rounded-[15px] transition hover:-translate-y-1 hover:shadow-xl cursor-pointer">
+            ${buildFullBleedCardFront({ ...best, isNew: false }, { large: false })}
+            ${copies.length > 1 ? `<span class="absolute top-2.5 right-2.5 translate-y-6 px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-black z-20">×${copies.length}</span>` : ''}
+          </button>`;
+      }).join('');
+      hydrateWikiImages(grid);
+    }
+
+    function openCharacterDetail(charId) {
+      const char = CHAR_MAP[charId];
+      if (!char) return;
+      const copies = state.owned.filter(c => c.charId === charId).sort((a, b) => b.value - a.value);
+      const rConf = RARITY_CONFIG[char.rarity];
+      const best = copies[0];
+
+      const body = document.getElementById('detail-modal-body');
+      body.innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-5">
+          <div class="w-44 sm:w-52 aspect-[5/7] mx-auto sm:mx-0 shrink-0 rounded-[15px] overflow-hidden shadow-2xl">
+            ${best ? buildFullBleedCardFront({ ...best, isNew: false }, { large: false }) : ''}
+          </div>
+          <div class="flex-1 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div>
+                <h3 class="font-serif-sc text-2xl font-black ${char.rarity === 'oneofone' ? 'text-gold-foil' : 'text-zinc-100'}">${char.name}</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">${char.dynasty} · ${char.era} · ${char.role}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 ${rConf.color} font-bold">${rConf.badge} · ${rConf.name}</span>
+                <span class="text-zinc-400">当前馆藏 ${copies.length} 张</span>
+              </div>
+              <p class="text-sm text-zinc-300 leading-relaxed">${char.desc}</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-zinc-400">已馆藏副本（可单张卖出回血）</div>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                ${copies.map(c => `
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-xs">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-zinc-200 font-medium">${getGradeLabel(c.grade)}</span>
+                      ${c.serial ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 ${rConf.color} font-bold">${c.serial}</span>` : ''}
+                      <span class="text-amber-300 font-bold tabular-nums">${c.value} 币</span>
+                    </div>
+                    <button onclick="sellSingleCard('${c.uid}', '${char.id}')" class="px-2.5 py-1 rounded-md bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 font-medium transition">
+                      卖出
+                    </button>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      hydrateWikiImages(body);
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function sellSingleCard(uid, charId) {
+      const idx = state.owned.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [removed] = state.owned.splice(idx, 1);
+      state.coins += removed.value;
+      saveState();
+      updateHeaderStats();
+      renderCollection();
+      showToast(`已卖出卡片，获得 ${removed.value} 币`);
+      const remaining = state.owned.filter(c => c.charId === charId);
+      if (remaining.length > 0) openCharacterDetail(charId);
+      else closeModal();
+    }
+
+    function sellAllDuplicates() {
+      const byChar = {};
+      state.owned.forEach(c => {
+        if (!byChar[c.charId]) byChar[c.charId] = [];
+        byChar[c.charId].push(c);
+      });
+      let soldCount = 0;
+      let earned = 0;
+      const kept = [];
+      Object.values(byChar).forEach(list => {
+        list.sort((a, b) => b.value - a.value);
+        kept.push(list[0]);
+        for (let i = 1; i < list.length; i++) {
+          soldCount++;
+          earned += list[i].value;
+        }
+      });
+      if (soldCount === 0) {
+        showToast('当前没有可卖出的重复卡片');
+        return;
+      }
+      state.owned = kept;
+      state.coins += earned;
+      saveState();
+      updateHeaderStats();
+      renderCollection();
+      showToast(`已卖出 ${soldCount} 张重复卡，共回血 ${earned} 币！`, 'gold');
+    }
+
+    function claimDailyBonus() {
+      state.coins += 1000;
+      saveState();
+      updateHeaderStats();
+      showToast('已领取 1000 补给币，祝你手气爆棚！', 'gold');
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    function switchView(view) {
+      clearAutoTimer();
+      const isPacks = view === 'packs';
+      document.getElementById('view-packs').classList.toggle('hidden', !isPacks);
+      document.getElementById('view-collection').classList.toggle('hidden', isPacks);
+      document.getElementById('tab-packs').className = isPacks
+        ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition'
+        : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 transition';
+      document.getElementById('tab-collection').className = !isPacks
+        ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-zinc-950 transition'
+        : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 transition';
+      if (!isPacks) renderCollection();
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'gold' ? 'border-amber-400/70 text-amber-200 bg-zinc-900/95'
+        : type === 'warn' ? 'border-red-500/60 text-red-200 bg-zinc-900/95'
+        : 'border-zinc-700 text-zinc-200 bg-zinc-900/95';
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium ${color}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // 初始化启动（确保所有元素就绪后启动粒子循环与存档读取）
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderStats();
+      animateParticles();
+    });
+  </script>
+</body>
+</html>
