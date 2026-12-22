@@ -883,10 +883,84 @@
         </svg>`;
     }
 
-    // 维基百科真实画像缓存（先秒显SVG，成功后再无感覆盖，失败完全静默）
+    // 维基百科真实画像缓存（仅作本地图片缺失时的兜底）
     const wikiImageCache = {};
+    const LOCAL_PORTRAITS = {
+      "baijuyi": "images/baijuyi.jpg",
+      "baozheng": "images/baozheng.jpg",
+      "cailun": "images/cailun.png",
+      "caocao": "images/caocao.jpg",
+      "caoxueqin": "images/caoxueqin.jpg",
+      "caozhi": "images/caozhi.jpg",
+      "confucius": "images/confucius.png",
+      "dengxiaoping": "images/dengxiaoping.jpg",
+      "dufu": "images/dufu.jpg",
+      "guanyu": "images/guanyu.jpg",
+      "hanwudi": "images/hanwudi.jpg",
+      "hanxin": "images/hanxin.jpg",
+      "huatuo": "images/huatuo.jpg",
+      "huoqubing": "images/huoqubing.jpg",
+      "kangxi": "images/kangxi.jpg",
+      "laozi": "images/laozi.jpg",
+      "libai": "images/libai.jpg",
+      "liqingzhao": "images/liqingzhao.jpg",
+      "lishizhen": "images/lishizhen.jpg",
+      "liubang": "images/liubang.png",
+      "luban": "images/luban.jpg",
+      "luxun": "images/luxun.jpg",
+      "luyou": "images/luyou.jpg",
+      "maozedong": "images/maozedong.jpg",
+      "mencius": "images/mencius.jpg",
+      "mozi": "images/mozi.jpg",
+      "qianxuesen": "images/qianxuesen.png",
+      "qinshihuang": "images/qinshihuang.jpg",
+      "quyuan": "images/quyuan.jpg",
+      "shangtang": "images/shangtang.jpg",
+      "shangyang": "images/shangyang.jpg",
+      "shenkuo": "images/shenkuo.jpg",
+      "simaqian": "images/simaqian.jpg",
+      "sunsimiao": "images/sunsimiao.jpg",
+      "sunwu": "images/sunwu.jpg",
+      "sunyatsen": "images/sunyatsen.jpg",
+      "sushi": "images/sushi.jpg",
+      "tangbohu": "images/tangbohu.jpg",
+      "tangtaizong": "images/tangtaizong.jpg",
+      "taoyuanming": "images/taoyuanming.jpg",
+      "wanganshi": "images/wanganshi.jpg",
+      "wangwei": "images/wangwei.jpg",
+      "wangxizhi": "images/wangxizhi.jpg",
+      "wangyangming": "images/wangyangming.jpg",
+      "weizheng": "images/weizheng.jpg",
+      "wentianxiang": "images/wentianxiang.jpg",
+      "wuzetian": "images/wuzetian.png",
+      "xinqiji": "images/xinqiji.jpg",
+      "xuanzang": "images/xuanzang.jpg",
+      "xuxiake": "images/xuxiake.png",
+      "yu": "images/yu.jpg",
+      "yuanlongping": "images/yuanlongping.png",
+      "yuefei": "images/yuefei.jpg",
+      "zhangheng": "images/zhangheng.jpg",
+      "zhangqian": "images/zhangqian.jpg",
+      "zhenghe": "images/zhenghe.jpg",
+      "zhouenlai": "images/zhouenlai.jpg",
+      "zhougong": "images/zhougong.jpg",
+      "zhuangzi": "images/zhuangzi.jpg",
+      "zhugeliang": "images/zhugeliang.jpg",
+      "zhuyuanzhang": "images/zhuyuanzhang.jpg",
+      "zuchongzhi": "images/zuchongzhi.jpg"
+    };
+
+    // 优先加载仓库内 images/ 真实画像（秒开不依赖外网，失败时静默保留底层 SVG）
     function attachWikiPortrait(imgEl, char) {
-      if (!imgEl || !char.wiki) return;
+      if (!imgEl || !char) return;
+      const localPath = LOCAL_PORTRAITS[char.id];
+      if (localPath) {
+        imgEl.onload = () => { imgEl.classList.add('loaded'); };
+        imgEl.onerror = () => { imgEl.classList.remove('loaded'); };
+        imgEl.src = localPath;
+        return;
+      }
+      if (!char.wiki) return;
       const key = char.id;
       if (wikiImageCache[key] === 'none') return;
       if (wikiImageCache[key]) {
@@ -929,7 +1003,7 @@
         <div class="relative w-full h-full rounded-[15px] overflow-hidden ${rConf.cls}">
           <!-- 满版国风立绘（秒开兜底） -->
           <div class="absolute inset-0 w-full h-full">${generatePortraitSVG(char)}</div>
-          <!-- 后台异步预加载真实画像覆盖层 -->
+          <!-- 优先加载仓库内 images/ 真实画像，失败时保留底层 SVG -->
           <img alt="${char.name}" data-wiki-id="${char.id}" class="wiki-img absolute inset-0 w-full h-full object-cover object-top" />
           <!-- 渐变遮罩确保底部文字清晰 -->
           <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent 42% to-black/92 pointer-events-none"></div>
